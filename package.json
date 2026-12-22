@@ -1,0 +1,21 @@
+{
+  "name": "melbourne-tram-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Phase 1 — Stylized Low-Poly 3D Melbourne Tram Simulator (Bourke St, Route 86/96) built with Vite, TypeScript, and Three.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fetch-osm": "node scripts/fetch-bourke-osm.mjs"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.172.0",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
