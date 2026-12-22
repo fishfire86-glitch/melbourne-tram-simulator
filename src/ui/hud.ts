@@ -119,7 +119,8 @@ export class TramHud {
       <div class="hud-bottom">
         <div class="progress-wrap">
           <div class="progress-bar"><div class="progress-fill" id="hud-progress"></div></div>
-          <div class="progress-stops">
+          <div class="look-hint">Drag: 360° Look · Scroll: Zoom · C: Recenter</div>
+        <div class="progress-stops">
             ${BOURKE_STOPS.map((s) => `<span>${s.stopNumber.replace("Stop ", "#")}</span>`).join("")}
           </div>
         </div>

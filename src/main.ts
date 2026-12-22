@@ -8,6 +8,7 @@ import { TramSimulation } from "./sim/simulation";
 import { TramHud } from "./ui/hud";
 import { TRAM_SPECS } from "./data/bourkeCorridor";
 import type { TramClassId } from "./types";
+import { LookAroundCamera } from "./sim/lookCamera";
 
 const canvas = document.getElementById("scene-canvas") as HTMLCanvasElement;
 const hudRoot = document.getElementById("hud-root") as HTMLElement;
@@ -119,6 +120,10 @@ window.addEventListener("keydown", (e) => {
     case "KeyR":
       sim.resetShift();
       break;
+    case "KeyC":
+      lookCam.setMode(sim.cameraMode);
+      lookCam.recenter();
+      break;
   }
 });
 
@@ -128,8 +133,8 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const camPosTarget = new THREE.Vector3();
-const camLookTarget = new THREE.Vector3();
+const lookCam = new LookAroundCamera(canvas);
+const cabOverlayEl = () => document.getElementById("cab-overlay");
 
 let lastTime = performance.now();
 
@@ -150,24 +155,14 @@ function animate(now: number): void {
   playerTram.root.visible = sim.cameraMode === "chase";
 
   const spec = TRAM_SPECS[sim.tramClass];
-  const fwd = new THREE.Vector3(Math.sin(pose.heading), 0, Math.cos(pose.heading));
+  lookCam.update(camera, dt, sim.cameraMode, pose.position, pose.heading, spec.lengthMeters);
 
-  if (sim.cameraMode === "cab") {
-    const noseOffset = spec.lengthMeters * 0.48;
-    camPosTarget.copy(pose.position).addScaledVector(fwd, noseOffset);
-    camPosTarget.y += 2.35;
-    camLookTarget.copy(camPosTarget).addScaledVector(fwd, 38);
-    camLookTarget.y -= 0.6;
-    camera.position.copy(camPosTarget);
-    camera.lookAt(camLookTarget);
-  } else {
-    camPosTarget.copy(pose.position).addScaledVector(fwd, -(spec.lengthMeters * 0.55 + 11.5));
-    camPosTarget.y += 6.8;
-    camPosTarget.x += 1.6;
-    camLookTarget.copy(pose.position).addScaledVector(fwd, 18);
-    camLookTarget.y += 2.1;
-    camera.position.lerp(camPosTarget, Math.min(1, dt * 8 + 0.15));
-    camera.lookAt(camLookTarget);
+  // Fade the front windshield / wiper overlay when the driver looks away from straight ahead
+  const overlay = cabOverlayEl();
+  if (overlay && sim.cameraMode === "cab") {
+    const op = lookCam.getCabOverlayOpacity();
+    overlay.style.opacity = op.toFixed(3);
+    overlay.style.visibility = op <= 0.01 ? "hidden" : "visible";
   }
 
   world.update(dt, sim.elapsedSec, sim.distanceMeters, sim.chaos, sim.hazards);
@@ -178,7 +173,9 @@ function animate(now: number): void {
 // Expose deterministic inspection handle for automated testing
 (window as unknown as Record<string, unknown>).__TRAM_SIM__ = {
   sim,
+  lookCam,
   getSnapshot: () => sim.getSnapshot(),
+  getLookState: () => lookCam.getState(),
   setTramClass: (cls: TramClassId) => {
     sim.setTramClass(cls);
     swapTramModel(cls);

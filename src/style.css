@@ -47,6 +47,30 @@ body,
   gap: 8px;
 }
 
+#scene-canvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cab-overlay {
+  transition: opacity 0.12s linear;
+}
+
+.look-hint {
+  position: absolute;
+  right: 10px;
+  top: -22px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(226, 232, 240, 0.85);
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 999px;
+  padding: 2px 9px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* Cab 1st-person overlay & wipers */
 .cab-overlay {
   display: none;
@@ -334,6 +358,7 @@ body,
 }
 
 .progress-wrap {
+  position: relative;
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 10px;
@@ -496,5 +521,9 @@ body,
   .ride-along-banner {
     font-size: 11px;
     padding: 5px 10px;
+  }
+  .look-hint {
+    font-size: 9px;
+    right: 6px;
   }
 }
