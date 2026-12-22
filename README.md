@@ -53,6 +53,9 @@ npm run build
 | `V` | Toggle Windshield Wipers |
 | `X` | Flip Track Points (Swanston/Russell bypass) |
 | `R` | Restart Shift |
+| `C` / double-click canvas | Recenter look-around camera |
+| Mouse / touch drag on canvas | 360° look around (orbit in Chase view, free-look in Cab view) |
+| Scroll / pinch | Zoom Chase orbit (7–28 m) |
 
 ## Deploying
 - **GitHub Pages**: Push to `main` and enable **Settings → Pages → Source: GitHub Actions** (the included `.github/workflows/deploy.yml` builds and publishes `dist/` automatically).
